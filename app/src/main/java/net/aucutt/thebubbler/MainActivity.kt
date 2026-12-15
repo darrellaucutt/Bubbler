@@ -1,13 +1,11 @@
 package net.aucutt.thebubbler
 
-import android.R
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,12 +14,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
@@ -56,7 +51,6 @@ import net.aucutt.thebubbler.ui.theme.Annoy6
 import net.aucutt.thebubbler.ui.theme.Annoy7
 import net.aucutt.thebubbler.ui.theme.Annoy8
 import net.aucutt.thebubbler.ui.theme.Pink80
-import net.aucutt.thebubbler.ui.theme.Purple80
 import kotlin.time.Duration.Companion.milliseconds
 
 class MainActivity : ComponentActivity() {
@@ -93,18 +87,19 @@ class MainActivity : ComponentActivity() {
         }
         enableEdgeToEdge()
         setContent {
-            BubbleTime()
-//                if (login()) {
-//                    println("can bubble")
-//                    BubbleTime()
-//                }
+            var isLoggedIn by remember { mutableStateOf(false) }
+        //    BubbleTime()
+            if( isLoggedIn) {
+                BubbleTime()
+            } else ( Login( onLoginSuccess = {isLoggedIn = true }))
+
 
         }
     }
 
 
     @Composable
-    fun login() : Boolean {
+    fun Login(onLoginSuccess: () -> Unit)  {
 
         var username by remember { mutableStateOf(TextFieldValue("")) }
         var password by remember { mutableStateOf(TextFieldValue("")) }
@@ -121,44 +116,41 @@ class MainActivity : ComponentActivity() {
                 .fillMaxSize()
         ) {
 
-            Row(modifier = Modifier.fillMaxWidth()) {
-                Column(
-                    modifier = Modifier
-                        .width(150.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text("Username: ", style = MaterialTheme.typography.headlineMedium)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("Username: ", style = MaterialTheme.typography.headlineMedium)
+                TextField(
+                    value = username,
+                    onValueChange = { newText ->
+                        username = newText
+                        validUserName = username.text.length >= 2
+                    },
+                )
 
-                }
-                Column() {
-
-                    TextField(
-                        value = username,
-                        onValueChange = { newText ->
-                            username = newText
-                            validUserName = username.text.length >= 2
-                        },
-                    )
-                }
             }
-            Row(modifier = Modifier.fillMaxWidth()) {
-                Column(
-                    modifier = Modifier.width(150.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text("Password: ", style = MaterialTheme.typography.headlineMedium)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
 
-                }
-                Column {
-                    TextField(
-                        value = password,
-                        onValueChange = { newText ->
-                            password = newText
-                            validPassword = password.text.length >= 2
-                        }
+                Text("Password: ", style = MaterialTheme.typography.headlineMedium)
 
-                    )
-                }
+
+                TextField(
+                    value = password,
+                    onValueChange = { newText ->
+                        password = newText
+                        validPassword = password.text.length >= 2
+                    }
+
+                )
+
             }
             Row(
                 horizontalArrangement = Arrangement.Center, modifier = Modifier
@@ -176,6 +168,7 @@ class MainActivity : ComponentActivity() {
                             Toast.makeText(context, "invalid combo", Toast.LENGTH_SHORT).show()
                         } else {
                             canBubble = true
+                            onLoginSuccess()
                         }
 
                     },
@@ -188,7 +181,7 @@ class MainActivity : ComponentActivity() {
             }
 
         }
-        return canBubble
+
     }
 
     @Composable
@@ -200,9 +193,9 @@ class MainActivity : ComponentActivity() {
         Column( verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier =  Modifier
-            .fillMaxSize()
-            .padding(16.dp)
-            .padding(top = 64.dp)) {
+                .fillMaxSize()
+                .padding(16.dp)
+                .padding(top = 64.dp)) {
             Box {
                 Box(
                     modifier = Modifier
@@ -212,7 +205,7 @@ class MainActivity : ComponentActivity() {
                 )
                 Box(
                     modifier = Modifier
-                        .size((updateRadius/2).dp)
+                        .size((updateRadius / 2).dp)
                         .clip(RoundedCornerShape(10))
                         .background(updateColor2)
                         .padding(all = 32.dp)
@@ -262,9 +255,9 @@ fun BubbleTime() {
         Column( verticalArrangement = Arrangement.Center,
                  horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
-        .fillMaxSize()
-            .padding(16.dp)
-            .padding(top = 64.dp)) {
+                .fillMaxSize()
+                .padding(16.dp)
+                .padding(top = 64.dp)) {
 
             Box(
                 modifier = Modifier
